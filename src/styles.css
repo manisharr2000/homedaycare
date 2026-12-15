@@ -108,16 +108,16 @@ h2 { font-size: clamp(42px, 4.5vw, 58px); }
 .program-body p { color: var(--coral); text-transform: uppercase; letter-spacing: 1.3px; font-size: 11px; font-weight: 800; }
 .program-body h3 { font-family: "Nunito", sans-serif; font-size: 23px; margin: 8px 0; }
 .program-body > span { color: var(--muted); font-size: 13px; line-height: 1.5; display: block; min-height: 40px; }
-.program-body button { width: 100%; min-height: 44px; margin-top: 18px; padding: 14px 0 0; border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); display: flex; justify-content: space-between; font-weight: 700; }
-.program-body button b { color: var(--coral); }
+.program-link { width: 100%; min-height: 44px; margin-top: 18px; padding: 14px 0 0; border-top: 1px solid var(--line); display: flex; justify-content: space-between; font-weight: 700; }
+.program-link b { color: var(--coral); }
 
 .day { background: linear-gradient(130deg, #fffdf8 0%, #f4f8f2 54%, var(--sky) 100%); }
 .day-grid { display: grid; grid-template-columns: 44% 56%; gap: 65px; align-items: center; }
 .timeline { margin-top: 32px; }
-.timeline div { display: grid; grid-template-columns: 65px 1fr; align-items: start; min-height: 78px; }
-.timeline time { color: var(--coral); font-size: 12px; font-weight: 800; padding-top: 4px; }
-.timeline div > span { position: relative; display: grid; border-left: 1px solid var(--line); padding-left: 20px; min-height: 78px; }
-.timeline div > span::before { content: ""; position: absolute; width: 9px; height: 9px; border-radius: 50%; background: var(--yellow); border: 3px solid var(--paper); left: -8px; top: 5px; }
+.timeline div { display: grid; grid-template-columns: 42px 1fr; align-items: start; min-height: 78px; }
+.timeline-marker { color: var(--coral); font-size: 12px; font-weight: 800; padding-top: 4px; }
+.timeline div > span:last-child { position: relative; display: grid; border-left: 1px solid var(--line); padding-left: 20px; min-height: 78px; }
+.timeline div > span:last-child::before { content: ""; position: absolute; width: 9px; height: 9px; border-radius: 50%; background: var(--yellow); border: 3px solid var(--paper); left: -8px; top: 5px; }
 .timeline strong { font-size: 15px; }
 .timeline small { color: var(--muted); margin-top: 5px; }
 .day-photo { position: relative; }
@@ -134,6 +134,30 @@ h2 { font-size: clamp(42px, 4.5vw, 58px); }
 .approach-card:nth-child(3) .approach-icon { background: var(--peach); color: var(--coral); }
 .approach-card h3 { margin: 22px 0 8px; font: 800 20px "Nunito", sans-serif; }
 .approach-card p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+
+.family-guide { background: linear-gradient(125deg, #fffdf8 0%, #f5f8f2 54%, #f4eff7 100%); }
+.family-guide .section-heading { max-width: 760px; }
+.family-guide .section-heading > p:last-child { color: var(--muted); line-height: 1.7; }
+.family-details { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.family-detail { padding: 26px; background: rgba(255,255,255,.82); border: 1px solid rgba(23,54,45,.07); border-radius: 14px; }
+.family-detail h3 { margin: 18px 0 8px; font: 800 20px "Nunito", sans-serif; }
+.family-detail p { color: var(--muted); font-size: 14px; line-height: 1.65; }
+.family-detail .text-link { margin-top: 8px; }
+.family-contact-button { padding: 0; color: var(--ink); background: none; border: 0; }
+.educator { background: var(--cream); }
+.educator-card { display: grid; grid-template-columns: minmax(200px, 320px) 1fr; gap: 44px; align-items: center; }
+.educator-card img { width: 100%; max-height: 360px; object-fit: cover; border-radius: 16px; }
+.educator-card p:not(.section-kicker) { max-width: 620px; color: var(--muted); line-height: 1.7; }
+.gallery { background: #f6f2e9; }
+.gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.gallery-item { margin: 0; overflow: hidden; border-radius: 14px; background: white; }
+.gallery-item img { height: 270px; object-fit: cover; }
+.gallery-item figcaption { padding: 14px 16px; color: var(--muted); font-size: 13px; }
+.testimonials { background: var(--lavender); }
+.testimonial-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+.testimonial-card { margin: 0; padding: 28px; border-radius: 14px; background: rgba(255,255,255,.85); }
+.testimonial-card blockquote { margin: 0; font: 700 18px/1.6 "Nunito", sans-serif; }
+.testimonial-card figcaption { margin-top: 16px; color: var(--muted); font-size: 13px; }
 
 .cta-section { background: #f7f3ea; padding: 0 0 70px; }
 .cta-card { min-height: 210px; border-radius: 16px; background: var(--green); color: white; display: flex; align-items: center; justify-content: space-between; padding: 45px 55px; position: relative; overflow: hidden; }
@@ -166,12 +190,8 @@ h2 { font-size: clamp(42px, 4.5vw, 58px); }
 .dialog-content { padding: 38px; }
 .dialog-content h2 { font-size: 38px; margin: 8px 0 10px; }
 .dialog-content > p:not(.section-kicker) { max-width: 410px; color: var(--muted); font-size: 14px; line-height: 1.6; }
-.dialog-content form { display: grid; gap: 14px; margin-top: 22px; }
-.dialog-content label { display: grid; gap: 7px; font-size: 13px; font-weight: 700; }
-.dialog-content input, .dialog-content select { width: 100%; border: 1px solid var(--line); border-radius: 8px; background: white; padding: 12px 13px; color: var(--ink); outline: none; }
-.dialog-content input:focus, .dialog-content select:focus { border-color: #86a58f; box-shadow: 0 0 0 3px #edf2e8; }
-.dialog-content .button { margin-top: 5px; }
-.form-status { min-height: 18px; margin: 4px 0 0; text-align: center; color: var(--green); }
+.dialog-contact { display: inline-block; margin-top: 14px; }
+.social-link { display: inline-block; margin: 0 12px 8px 0; color: #dce7df; text-decoration: underline; text-underline-offset: 3px; }
 
 @keyframes photo-rise { from { opacity: 0; transform: translateY(28px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes photo-pop { from { opacity: 0; scale: .85; } to { opacity: 1; scale: 1; } }
@@ -190,7 +210,7 @@ h2 { font-size: clamp(42px, 4.5vw, 58px); }
   .nav-cta { margin-left: auto; margin-right: 12px; }
   .menu-button { display: grid; place-content: center; gap: 4px; border: 0; background: none; padding: 8px; order: 3; min-width: 44px; min-height: 44px; }
   .menu-button span:not(.sr-only) { width: 22px; height: 2px; background: var(--ink); }
-  .hero-grid { grid-template-columns: 1fr; }
+  .hero-grid { grid-template-columns: minmax(0, 1fr); }
   .hero { min-height: auto; }
   .hero-copy { padding: 70px 0 35px; text-align: center; }
   .eyebrow, .hero-actions, .trust-row { justify-content: center; }
@@ -269,6 +289,9 @@ h2 { font-size: clamp(42px, 4.5vw, 58px); }
   .day-note { left: 12px; }
   .approach-grid { grid-template-columns: 1fr; }
   .approach-card { min-height: 0; }
+  .family-details, .gallery-grid, .testimonial-grid { grid-template-columns: 1fr; }
+  .educator-card { grid-template-columns: 1fr; gap: 24px; }
+  .educator-card img { max-width: 420px; }
   .cta-card { flex-direction: column; align-items: flex-start; padding: 38px 28px; }
   .cta-card h2 { font-size: 34px; }
   .footer-grid { grid-template-columns: 1fr; gap: 20px; }

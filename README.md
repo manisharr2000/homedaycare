@@ -4,7 +4,7 @@ A responsive home daycare website built with Vue and Vite SSG. The site is rende
 
 ## Run locally
 
-Install Node.js 22.12 or newer (or 20.19 or newer), then from `C:\homedaycare\homedaycare` run:
+Install Node.js 22.19 or newer, then from `C:\homedaycare\homedaycare` run:
 
 ```powershell
 npm install
@@ -18,6 +18,12 @@ npm run build
 npm run preview
 ```
 
+## Deploy to Cloudflare Workers
+
+The Wrangler configuration publishes the Vite SSG output in `dist/` as static assets. Run `npm run deploy:cloudflare` from the repository root; it builds the site and then runs `npx wrangler deploy`. Wrangler must be authenticated to the intended Cloudflare account. In Cloudflare Workers Builds, set the build command to `npm run build` and deploy command to `npx wrangler deploy`, or use `npm run deploy:cloudflare` as the deploy command so it builds the assets first.
+
+The canonical and Open Graph URLs use `https://bloomorahomechildcare.com/`. The deployment does not attach a custom domain or change DNS. Once the domain is active in the same Cloudflare account, open the deployed Worker under **Workers & Pages → Settings → Domains & Routes → Add Custom Domain**, add `bloomorahomechildcare.com`, and wait for Cloudflare to provision the DNS record and edge certificate. Verify the hostname resolves to the Worker. Do not point the domain at an origin IP unless you have separately configured and verified that server. This Worker deployment does not use the Caddy Docker host.
+
 ## Run with Docker
 
 Install Docker with Compose support, then run:
@@ -28,8 +34,8 @@ docker compose up --build -d
 
 Open `http://localhost:8080`. Stop the container with `docker compose down`.
 
-The image uses a Node build stage and a Caddy static-file runtime; no Node server is included in the running container. Vite SSG generates the initial page as HTML for quick first paint, with Vue providing the interactive menu, tour dialog, and scroll reveals.
+The image uses a Node build stage and a Caddy static-file runtime; no Node server is included in the running container. Vite SSG generates the initial page as HTML for quick first paint, with Vue providing the interactive menu, visit information dialog, and scroll reveals.
 
 ## Before publishing
 
-The tour form is a front-end preview and does not transmit submissions. Connect it to a booking or form service before publishing. Replace sample program details and hours with verified information. Typography and photos currently load from Google Fonts and Unsplash. The optimized 480p banner video is self-hosted from `public/media/daycare-play.webm`, included in the Docker image, and credited in the footer under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+The site does not collect or send family information. Visit buttons explain that no contact method is configured; add a verified email in `src/site-content.js` to enable direct email links. Only add confirmed age eligibility, availability, and schedule options there. Optional content shapes are `educator: { name, biography, image?, imageAlt? }`, `gallery: [{ src, alt, caption? }]`, `testimonials: [{ quote, attribution }]`, and `socialLinks: [{ label, url }]`; each section stays hidden until its content is supplied. Use educator-approved details, images with appropriate family consent, and testimonials shared with permission. Typography and illustrative photos currently load from Google Fonts and Unsplash. The optimized 480p banner video is self-hosted from `public/media/daycare-play.webm`, included in the Docker image, and credited in the footer under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

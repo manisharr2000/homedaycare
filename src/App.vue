@@ -1,37 +1,38 @@
 <script setup>
-import { onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { siteContent } from './site-content'
 
 const menuOpen = ref(false)
 const tourDialog = ref(null)
 const bannerVideo = ref(null)
 const bannerVideoAutoplay = ref(false)
-const formStatus = ref('')
 let motionPreference = null
+const contactEmail = computed(() => siteContent.contactEmail.trim())
 
 const programs = [
   {
     className: 'art-babies',
     image: 'https://images.unsplash.com/photo-1596464716127-f2a82984de30?auto=format&fit=crop&w=700&q=80',
-    alt: 'Young child exploring a colorful activity',
-    ages: '6 weeks – 18 months',
-    name: 'Tiny Explorers',
-    description: 'Gentle care, sensory discovery, and loving routines.',
+    alt: 'Illustrative photo of a child exploring a colorful activity',
+    category: 'Sensory play',
+    name: 'Little discoveries',
+    description: 'Textures, colors, and simple activities invite curiosity.',
   },
   {
     className: 'art-toddlers',
     image: 'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=700&q=80',
-    alt: 'Child enjoying a creative painting activity',
-    ages: '18 months – 3 years',
-    name: 'Busy Blossoms',
-    description: 'Movement, language, creativity, and new independence.',
+    alt: 'Illustrative photo of a child enjoying a creative activity',
+    category: 'Creative play',
+    name: 'Make and imagine',
+    description: 'Art, stories, and open-ended play spark new ideas.',
   },
   {
     className: 'art-preschool',
     image: 'https://images.unsplash.com/photo-1560785496-3c9d27877182?auto=format&fit=crop&w=700&q=80',
-    alt: 'A child completing a drawing activity',
-    ages: '3 – 5 years',
-    name: 'Curious Minds',
-    description: 'Early academics through joyful, hands-on play.',
+    alt: 'Illustrative photo of a child drawing at a table',
+    category: 'Everyday learning',
+    name: 'Growing together',
+    description: 'Everyday moments offer room to explore and practice new skills.',
   },
 ]
 
@@ -39,7 +40,7 @@ const approachItems = [
   {
     icon: '✦',
     title: 'Known by name',
-    description: 'Small-group care leaves room for familiar faces, meaningful connection, and individual attention.',
+    description: 'Familiar faces and warm connections help children feel welcome.',
   },
   {
     icon: '☀',
@@ -53,22 +54,16 @@ const approachItems = [
   },
 ]
 
-function openTour() {
+function openVisitInfo() {
   tourDialog.value?.showModal()
 }
 
-function closeTour() {
+function closeVisitInfo() {
   tourDialog.value?.close()
 }
 
-function closeTourOnBackdrop(event) {
-  if (event.target === tourDialog.value) closeTour()
-}
-
-function submitTour(event) {
-  event.preventDefault()
-  formStatus.value = 'No request was sent. Connect a booking service before publishing this form.'
-  event.currentTarget.reset()
+function closeVisitInfoOnBackdrop(event) {
+  if (event.target === tourDialog.value) closeVisitInfo()
 }
 
 function updateBannerVideoPreference() {
@@ -84,7 +79,7 @@ onMounted(() => {
   motionPreference.addEventListener('change', updateBannerVideoPreference)
 
   const revealItems = document.querySelectorAll(
-    '.about-image-wrap, .program-card, .day-photo, .approach-card',
+    '.about-image-wrap, .program-card, .day-photo, .approach-card, .family-detail, .educator-card, .gallery-item, .testimonial-card',
   )
 
   if ('IntersectionObserver' in window) {
@@ -136,8 +131,10 @@ onUnmounted(() => {
         <a href="#programs" @click="menuOpen = false">Programs</a>
         <a href="#day" @click="menuOpen = false">A Day with Us</a>
         <a href="#approach" @click="menuOpen = false">Our approach</a>
+        <a href="#family-guide" @click="menuOpen = false">Family guide</a>
       </div>
-      <button class="button button-small nav-cta" type="button" @click="openTour">Book a Tour</button>
+      <a v-if="contactEmail" class="button button-small nav-cta" :href="`mailto:${contactEmail}`">Ask about a visit</a>
+      <button v-else class="button button-small nav-cta" type="button" @click="openVisitInfo">Plan a visit</button>
     </nav>
   </header>
 
@@ -147,15 +144,16 @@ onUnmounted(() => {
         <div class="hero-copy">
           <p class="eyebrow"><span></span> A thoughtful home for little learners</p>
           <h1>Small days.<br /><em>Big discoveries.</em></h1>
-          <p class="hero-lead">Play-based care in a warm home setting, with room for every child to feel known, curious, and free to grow.</p>
+          <p class="hero-lead">A play-based approach to little learners, with room for curiosity, connection, and discovery.</p>
           <div class="hero-actions">
-            <button class="button" type="button" @click="openTour">Schedule a Visit <span aria-hidden="true">→</span></button>
+            <a v-if="contactEmail" class="button" :href="`mailto:${contactEmail}`">Ask about a visit <span aria-hidden="true">→</span></a>
+            <button v-else class="button" type="button" @click="openVisitInfo">Plan a visit <span aria-hidden="true">→</span></button>
             <a class="text-link" href="#programs">Explore programs <span aria-hidden="true">↓</span></a>
           </div>
           <div class="trust-row" aria-label="Care highlights">
-            <div><strong>Small group</strong><span>Care that feels personal</span></div>
             <div><strong>Play based</strong><span>Learning through wonder</span></div>
-            <div><strong>Home care</strong><span>A warm everyday rhythm</span></div>
+            <div><strong>Curiosity</strong><span>Room to explore</span></div>
+            <div><strong>Connection</strong><span>Care that feels warm</span></div>
           </div>
         </div>
         <div class="hero-visual">
@@ -176,10 +174,10 @@ onUnmounted(() => {
             <figcaption>Little hands, big ideas <span>✦</span></figcaption>
           </figure>
           <figure class="hero-photo hero-photo-top">
-            <img src="https://images.unsplash.com/photo-1596464716127-f2a82984de30?auto=format&fit=crop&w=500&q=80" alt="A child exploring a creative activity" />
+            <img src="https://images.unsplash.com/photo-1596464716127-f2a82984de30?auto=format&fit=crop&w=500&q=80" alt="Illustrative photo of a child exploring a creative activity" />
           </figure>
           <figure class="hero-photo hero-photo-bottom">
-            <img src="https://images.unsplash.com/photo-1560785496-3c9d27877182?auto=format&fit=crop&w=500&q=80" alt="A child drawing at a table" />
+            <img src="https://images.unsplash.com/photo-1560785496-3c9d27877182?auto=format&fit=crop&w=500&q=80" alt="Illustrative photo of a child drawing at a table" />
           </figure>
         </div>
       </div>
@@ -188,21 +186,21 @@ onUnmounted(() => {
     <section id="about" class="about section">
       <div class="container about-grid">
         <div class="about-image-wrap">
-          <img src="https://images.unsplash.com/photo-1596464716127-f2a82984de30?auto=format&fit=crop&w=850&q=85" alt="Child enjoying a creative learning activity" loading="lazy" />
+          <img src="https://images.unsplash.com/photo-1596464716127-f2a82984de30?auto=format&fit=crop&w=850&q=85" alt="Illustrative photo of a child enjoying a creative activity" loading="lazy" />
           <div class="experience-badge"><strong>Play</strong><span>learn<br />together</span></div>
         </div>
         <div class="about-copy">
           <p class="section-kicker">Our little home</p>
           <h2>Child-led care, rooted in <em>connection.</em></h2>
-          <p>We believe the best learning happens through wonder, relationships, and plenty of time to play. Our small setting gives every child the attention and freedom they need to thrive.</p>
+          <p>We believe the best learning happens through wonder, relationships, and plenty of time to play. Our approach makes space for children to explore at their own pace.</p>
           <div class="feature-list">
             <div class="feature">
               <span class="feature-icon">✦</span>
-              <div><strong>A small, caring setting</strong><p>A cozy home atmosphere with space for real connection.</p></div>
+              <div><strong>Care rooted in connection</strong><p>Warm interactions create a foundation for belonging.</p></div>
             </div>
             <div class="feature">
               <span class="feature-icon">☀</span>
-              <div><strong>Play with purpose</strong><p>Creative activities that build confidence and curiosity.</p></div>
+              <div><strong>Learning through play</strong><p>Creative experiences make room for confidence and curiosity.</p></div>
             </div>
           </div>
         </div>
@@ -212,8 +210,8 @@ onUnmounted(() => {
     <section id="programs" class="programs section">
       <div class="container">
         <div class="section-heading centered">
-          <p class="section-kicker">Our programs</p>
-          <h2>A place for every <em>little stage.</em></h2>
+          <p class="section-kicker">Learning through play</p>
+          <h2>Ideas for curious <em>little minds.</em></h2>
         </div>
         <div class="program-grid">
           <article v-for="program in programs" :key="program.name" class="program-card">
@@ -221,10 +219,10 @@ onUnmounted(() => {
               <img :src="program.image" :alt="program.alt" loading="lazy" />
             </div>
             <div class="program-body">
-              <p>{{ program.ages }}</p>
+              <p>{{ program.category }}</p>
               <h3>{{ program.name }}</h3>
               <span>{{ program.description }}</span>
-              <button type="button" @click="openTour">Learn more <b>→</b></button>
+              <a class="program-link" href="#family-guide">Explore family details <b aria-hidden="true">→</b></a>
             </div>
           </article>
         </div>
@@ -234,18 +232,19 @@ onUnmounted(() => {
     <section id="day" class="day section">
       <div class="container day-grid">
         <div class="day-copy">
-          <p class="section-kicker">A typical day</p>
-          <h2>Rhythm, wonder, and room to <em>be little.</em></h2>
+          <p class="section-kicker">A day, in broad strokes</p>
+          <h2>Make room for <em>little moments.</em></h2>
+          <p>Every family has questions about the day. Here are a few topics to explore together when discussing a care arrangement.</p>
           <div class="timeline">
-            <div><time>7:30</time><span><strong>Warm welcomes</strong><small>Breakfast and free play</small></span></div>
-            <div><time>9:00</time><span><strong>Explore &amp; create</strong><small>Circle time and themed activities</small></span></div>
-            <div><time>11:30</time><span><strong>Outdoor adventures</strong><small>Fresh air and movement</small></span></div>
-            <div><time>12:30</time><span><strong>Lunch &amp; rest</strong><small>Nourishing meals and quiet time</small></span></div>
+            <div><span class="timeline-marker" aria-hidden="true">01</span><span><strong>Arrivals &amp; transitions</strong><small>How does the day begin and how are goodbyes supported?</small></span></div>
+            <div><span class="timeline-marker" aria-hidden="true">02</span><span><strong>Play &amp; exploration</strong><small>What kinds of play and learning experiences are offered?</small></span></div>
+            <div><span class="timeline-marker" aria-hidden="true">03</span><span><strong>Meals &amp; rest</strong><small>How are meals, naps, and individual routines handled?</small></span></div>
+            <div><span class="timeline-marker" aria-hidden="true">04</span><span><strong>Family updates</strong><small>How will you hear about your child's day?</small></span></div>
           </div>
         </div>
         <div class="day-photo">
-          <img src="https://images.unsplash.com/photo-1560785496-3c9d27877182?auto=format&fit=crop&w=900&q=85" alt="A child taking part in a hands-on learning activity" loading="lazy" />
-          <div class="day-note">Every day is a little<br /><strong>different and delightful.</strong></div>
+          <img src="https://images.unsplash.com/photo-1560785496-3c9d27877182?auto=format&fit=crop&w=900&q=85" alt="Illustrative photo of a child taking part in a hands-on activity" loading="lazy" />
+          <div class="day-note">A helpful conversation<br /><strong>starts with your questions.</strong></div>
         </div>
       </div>
     </section>
@@ -266,13 +265,92 @@ onUnmounted(() => {
       </div>
     </section>
 
+    <section id="family-guide" class="family-guide section">
+      <div class="container">
+        <div class="section-heading">
+          <p class="section-kicker">Family guide</p>
+          <h2>Details for finding the <em>right fit.</em></h2>
+          <p>Age eligibility, availability, and schedule options are shared here only when confirmed by the daycare.</p>
+        </div>
+        <div class="family-details">
+          <article class="family-detail">
+            <span class="approach-icon" aria-hidden="true">↗</span>
+            <h3>Age eligibility</h3>
+            <p v-if="siteContent.ageEligibility">{{ siteContent.ageEligibility }}</p>
+            <p v-else>Not provided yet. Please confirm age eligibility directly before making plans.</p>
+          </article>
+          <article class="family-detail">
+            <span class="approach-icon" aria-hidden="true">◷</span>
+            <h3>Schedules &amp; availability</h3>
+            <p v-if="siteContent.scheduleOptions.length">{{ siteContent.scheduleOptions.join(' · ') }}</p>
+            <p v-else>Schedule options have not been provided yet. Ask about available arrangements and hours.</p>
+            <p v-if="siteContent.availability">{{ siteContent.availability }}</p>
+          </article>
+          <article class="family-detail">
+            <span class="approach-icon" aria-hidden="true">♡</span>
+            <h3>Before you visit</h3>
+            <p>Bring your questions about routines, communication, and the details that matter to your family.</p>
+            <a v-if="contactEmail" class="text-link" :href="`mailto:${contactEmail}`">Email about a visit <span aria-hidden="true">→</span></a>
+            <button v-else class="text-link family-contact-button" type="button" @click="openVisitInfo">Visit information <span aria-hidden="true">→</span></button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section v-if="siteContent.educator?.name && siteContent.educator?.biography" class="educator section">
+      <div class="container educator-card">
+        <img
+          v-if="siteContent.educator.image && siteContent.educator.imageAlt"
+          :src="siteContent.educator.image"
+          :alt="siteContent.educator.imageAlt"
+          loading="lazy"
+        />
+        <div>
+          <p class="section-kicker">Meet the educator</p>
+          <h2>{{ siteContent.educator.name }}</h2>
+          <p>{{ siteContent.educator.biography }}</p>
+        </div>
+      </div>
+    </section>
+
+    <section v-if="siteContent.gallery.length" class="gallery section">
+      <div class="container">
+        <div class="section-heading centered">
+          <p class="section-kicker">Little moments</p>
+          <h2>A glimpse of <em>our days.</em></h2>
+        </div>
+        <div class="gallery-grid">
+          <figure v-for="photo in siteContent.gallery" :key="photo.src" class="gallery-item">
+            <img :src="photo.src" :alt="photo.alt" loading="lazy" />
+            <figcaption v-if="photo.caption">{{ photo.caption }}</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section v-if="siteContent.testimonials.length" class="testimonials section">
+      <div class="container">
+        <div class="section-heading centered">
+          <p class="section-kicker">Words from families</p>
+          <h2>Shared with <em>permission.</em></h2>
+        </div>
+        <div class="testimonial-grid">
+          <figure v-for="review in siteContent.testimonials" :key="review.quote" class="testimonial-card">
+            <blockquote>{{ review.quote }}</blockquote>
+            <figcaption>{{ review.attribution }}</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
     <section class="cta-section">
       <div class="container cta-card">
         <div>
-          <p class="section-kicker">Come say hello</p>
-          <h2>See if we’re the right <em>fit for your family.</em></h2>
+          <p class="section-kicker">Start with a conversation</p>
+          <h2>Find the details that matter to <em>your family.</em></h2>
         </div>
-        <button class="button button-light" type="button" @click="openTour">Schedule a Tour <span>→</span></button>
+        <a v-if="contactEmail" class="button button-light" :href="`mailto:${contactEmail}`">Email about a visit <span aria-hidden="true">→</span></a>
+        <button v-else class="button button-light" type="button" @click="openVisitInfo">Visit information <span aria-hidden="true">→</span></button>
       </div>
     </section>
   </main>
@@ -287,39 +365,26 @@ onUnmounted(() => {
         <p>Thoughtful care for bright beginnings.</p>
         <p class="media-credit">Banner video: <a href="https://commons.wikimedia.org/wiki/File:Knabo_ludas_en_la_Transtjumenka_parko_01.webm">RG72</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p>
       </div>
-      <div class="footer-explore"><strong>Explore</strong><p><a href="#about">Our approach</a><br /><a href="#programs">Programs</a><br /><a href="#day">A day with us</a></p></div>
-      <div class="footer-visit"><strong>Come say hello</strong><p>Curious if Little Sprouts feels right for your family?</p><button class="button footer-tour" type="button" @click="openTour">Schedule a visit <span aria-hidden="true">→</span></button></div>
+      <div class="footer-explore"><strong>Explore</strong><p><a href="#about">Our approach</a><br /><a href="#programs">Learning through play</a><br /><a href="#day">Questions about the day</a><br /><a href="#family-guide">Family guide</a></p></div>
+      <div class="footer-visit"><strong>Visit information</strong><p v-if="contactEmail"><a :href="`mailto:${contactEmail}`">{{ contactEmail }}</a></p><p v-else>Contact information has not been provided yet.</p><a v-for="social in siteContent.socialLinks" :key="social.url" class="social-link" :href="social.url" target="_blank" rel="noopener noreferrer">{{ social.label }}</a></div>
     </div>
     <div class="container footer-bottom"><span>© 2026 Little Sprouts</span><span>Made with care ♥</span></div>
   </footer>
 
   <dialog
-    id="tour-dialog"
+    id="visit-dialog"
     ref="tourDialog"
     class="tour-dialog"
-    aria-labelledby="tour-dialog-title"
-    aria-describedby="tour-dialog-description"
-    @click="closeTourOnBackdrop"
+    aria-labelledby="visit-dialog-title"
+    aria-describedby="visit-dialog-description"
+    @click="closeVisitInfoOnBackdrop"
   >
-    <button class="dialog-close" type="button" aria-label="Close" @click="closeTour">×</button>
+    <button class="dialog-close" type="button" aria-label="Close" @click="closeVisitInfo">×</button>
     <div class="dialog-content">
-      <p class="section-kicker">Let’s meet!</p>
-      <h2 id="tour-dialog-title">Book a daycare tour</h2>
-      <p id="tour-dialog-description">Tell us a little about your family. This preview form does not send or store your details yet.</p>
-      <form @submit="submitTour">
-        <label>Parent name<input name="name" type="text" required placeholder="Your name" /></label>
-        <label>Email<input name="email" type="email" required placeholder="you@example.com" /></label>
-        <label>Child’s age
-          <select name="age" required>
-            <option value="">Choose an age group</option>
-            <option>Under 18 months</option>
-            <option>18 months – 3 years</option>
-            <option>3 – 5 years</option>
-          </select>
-        </label>
-        <button class="button" type="submit">Request a Tour <span>→</span></button>
-        <p class="form-status" role="status">{{ formStatus }}</p>
-      </form>
+      <p class="section-kicker">Visit information</p>
+      <h2 id="visit-dialog-title">Start with a conversation</h2>
+      <p id="visit-dialog-description">This website does not collect or send family information. Contact details are not published yet.</p>
+      <a v-if="contactEmail" class="button dialog-contact" :href="`mailto:${contactEmail}`">Email about a visit <span aria-hidden="true">→</span></a>
     </div>
   </dialog>
 </template>
