@@ -22,6 +22,8 @@ npm run preview
 
 The Wrangler configuration publishes the Vite SSG output in `dist/` as static assets. Run `npm run deploy:cloudflare` from the repository root; it builds the site and then runs `npx wrangler deploy`. Wrangler must be authenticated to the intended Cloudflare account. In Cloudflare Workers Builds, set the build command to `npm run build` and deploy command to `npx wrangler deploy`, or use `npm run deploy:cloudflare` as the deploy command so it builds the assets first.
 
+For a Cloudflare Worker Preview, run `npx wrangler preview`; the required `previews` configuration block is present in `wrangler.jsonc`. Keep `assets` and `compatibility_date` at the top level. Use `npx wrangler deploy` for a production deployment.
+
 The canonical and Open Graph URLs use `https://bloomorahomechildcare.com/`. The deployment does not attach a custom domain or change DNS. Once the domain is active in the same Cloudflare account, open the deployed Worker under **Workers & Pages → Settings → Domains & Routes → Add Custom Domain**, add `bloomorahomechildcare.com`, and wait for Cloudflare to provision the DNS record and edge certificate. Verify the hostname resolves to the Worker. Do not point the domain at an origin IP unless you have separately configured and verified that server. This Worker deployment does not use the Caddy Docker host.
 
 ## Run with Docker
