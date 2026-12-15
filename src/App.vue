@@ -166,10 +166,10 @@ onUnmounted(() => {
               loop
               playsinline
               preload="none"
-              poster="https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=900&q=85"
+              poster="/media/playtime-loop.jpg"
               aria-hidden="true"
             >
-              <source src="/media/daycare-play.webm" type="video/webm" />
+              <source src="/media/playtime-loop.mp4" type="video/mp4" />
             </video>
             <figcaption>Little hands, big ideas <span>✦</span></figcaption>
           </figure>
@@ -363,7 +363,7 @@ onUnmounted(() => {
           <span>Little <strong>Sprouts</strong></span>
         </a>
         <p>Thoughtful care for bright beginnings.</p>
-        <p class="media-credit">Banner video: <a href="https://commons.wikimedia.org/wiki/File:Knabo_ludas_en_la_Transtjumenka_parko_01.webm">RG72</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p>
+        <p class="media-credit">Banner video: <a href="https://www.pexels.com/video/mother-and-child-sitting-on-the-floor-9346291/">Anna Pou on Pexels</a> and <a href="https://mixkit.co/free-stock-video/little-girl-playing-with-her-legos-42196/">Mixkit</a></p>
       </div>
       <div class="footer-explore"><strong>Explore</strong><p><a href="#about">Our approach</a><br /><a href="#programs">Learning through play</a><br /><a href="#day">Questions about the day</a><br /><a href="#family-guide">Family guide</a></p></div>
       <div class="footer-visit"><strong>Visit information</strong><p v-if="contactEmail"><a :href="`mailto:${contactEmail}`">{{ contactEmail }}</a></p><p v-else>Contact information has not been provided yet.</p><a v-for="social in siteContent.socialLinks" :key="social.url" class="social-link" :href="social.url" target="_blank" rel="noopener noreferrer">{{ social.label }}</a></div>
