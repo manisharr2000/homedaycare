@@ -5,3 +5,7 @@ dist/
 !.env.example
 CLAUDE.local.md
 .claude/settings.local.json
+
+.wrangler/
+.dev.vars
+.dev.vars.*
