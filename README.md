@@ -1,4 +1,4 @@
-# Little Sprouts Home Daycare
+# Bloomora Home Childcare
 
 A responsive home daycare website built with Vue and Vite SSG. The site is rendered to static HTML at build time and served by Caddy in a small multi-stage Docker image.
 

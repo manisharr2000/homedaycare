@@ -2,8 +2,26 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { siteContent } from './site-content'
 
+const pages = {
+  home: 'Home',
+  about: 'About',
+  activities: 'Activities',
+  contact: 'Contact',
+}
+const activePage = ref('home')
+
+function showPage() {
+  const hash = location.hash.slice(1)
+  const redirects = { programs: 'activities', day: 'activities', approach: 'about', 'family-guide': 'contact' }
+  const key = redirects[hash] || hash
+  activePage.value = Object.hasOwn(pages, key) ? key : 'home'
+  menuOpen.value = false
+  window.scrollTo({ top: 0, behavior: 'instant' })
+  updateBannerVideoPreference()
+  if (bannerVideoAutoplay.value) bannerVideo.value?.play()?.catch(() => {})
+}
+
 const menuOpen = ref(false)
-const tourDialog = ref(null)
 const bannerVideo = ref(null)
 const bannerVideoAutoplay = ref(false)
 let motionPreference = null
@@ -14,9 +32,9 @@ const programs = [
     className: 'art-babies',
     image: 'https://images.unsplash.com/photo-1596464716127-f2a82984de30?auto=format&fit=crop&w=700&q=80',
     alt: 'Illustrative photo of a child exploring a colorful activity',
-    category: 'Sensory play',
-    name: 'Little discoveries',
-    description: 'Textures, colors, and simple activities invite curiosity.',
+    category: 'Early learning',
+    name: 'Big questions',
+    description: 'What makes the moon shine? How do animals move? We explore space, nature, and the human body through questions children ask.',
   },
   {
     className: 'art-toddlers',
@@ -24,50 +42,43 @@ const programs = [
     alt: 'Illustrative photo of a child enjoying a creative activity',
     category: 'Creative play',
     name: 'Make and imagine',
-    description: 'Art, stories, and open-ended play spark new ideas.',
+    description: 'Children experiment with colors and textures in arts and crafts, then bring their ideas to life through pretend play.',
   },
   {
     className: 'art-preschool',
     image: 'https://images.unsplash.com/photo-1560785496-3c9d27877182?auto=format&fit=crop&w=700&q=80',
     alt: 'Illustrative photo of a child drawing at a table',
-    category: 'Everyday learning',
-    name: 'Growing together',
-    description: 'Everyday moments offer room to explore and practice new skills.',
+    category: 'Social skills',
+    name: 'Helping hands',
+    description: 'Simple baking projects give children a chance to count scoops, take turns stirring, and make something together.',
   },
 ]
 
 const approachItems = [
   {
     icon: '✦',
-    title: 'Known by name',
-    description: 'Familiar faces and warm connections help children feel welcome.',
+    title: 'Individual attention',
+    description: 'Our small group lets us follow each child’s interests and offer help when needed.',
   },
   {
     icon: '☀',
-    title: 'Free to wonder',
-    description: 'Art, stories, movement, and outdoor play invite children to follow their curiosity.',
+    title: 'Growing together',
+    description: 'Sharing supplies and taking turns help children build friendships.',
   },
   {
     icon: '♡',
-    title: 'A gentle rhythm',
-    description: 'Welcoming routines make space for play, rest, and the little transitions in between.',
+    title: 'Family partnerships',
+    description: 'We listen to families and celebrate each milestone together.',
+  },
+  {
+    icon: '❀',
+    title: 'Homemade meals and healthy habits',
+    description: 'We pair fresh, homemade meals and snacks with new flavors to explore.',
   },
 ]
 
-function openVisitInfo() {
-  tourDialog.value?.showModal()
-}
-
-function closeVisitInfo() {
-  tourDialog.value?.close()
-}
-
-function closeVisitInfoOnBackdrop(event) {
-  if (event.target === tourDialog.value) closeVisitInfo()
-}
-
 function updateBannerVideoPreference() {
-  const shouldPlay = !motionPreference.matches && navigator.connection?.saveData !== true
+  const shouldPlay = activePage.value === 'home' && !motionPreference.matches && navigator.connection?.saveData !== true
   bannerVideoAutoplay.value = shouldPlay
   if (!shouldPlay) bannerVideo.value?.pause()
 }
@@ -75,11 +86,12 @@ function updateBannerVideoPreference() {
 onMounted(() => {
   document.documentElement.classList.add('js')
   motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
-  updateBannerVideoPreference()
+  showPage()
+  window.addEventListener('hashchange', showPage)
   motionPreference.addEventListener('change', updateBannerVideoPreference)
 
   const revealItems = document.querySelectorAll(
-    '.about-image-wrap, .program-card, .day-photo, .approach-card, .family-detail, .educator-card, .gallery-item, .testimonial-card',
+    '.about-image-wrap, .program-card, .approach-card, .family-detail, .educator-card, .gallery-item, .testimonial-card',
   )
 
   if ('IntersectionObserver' in window) {
@@ -103,6 +115,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  window.removeEventListener('hashchange', showPage)
   motionPreference?.removeEventListener('change', updateBannerVideoPreference)
 })
 </script>
@@ -110,11 +123,9 @@ onUnmounted(() => {
 <template>
   <header class="site-header" id="top">
     <nav class="nav container" aria-label="Primary navigation">
-      <a class="brand" href="#top" aria-label="Little Sprouts home">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 48 48"><path d="M24 39V24M24 26c-7 0-12-5-12-12 7 0 12 5 12 12Zm0-5c0-6 5-11 12-11 0 7-5 11-12 11Z" /></svg>
-        </span>
-        <span>Little <strong>Sprouts</strong></span>
+      <a class="header-logo" href="#home" @click="activePage === 'home' && showPage()" aria-label="Bloomora Home Childcare home">
+        <span class="logo-flower"><img src="/media/bloomora-logo.jpg" alt="" /></span>
+        <span class="logo-name"><img src="/media/bloomora-logo.jpg" alt="Bloomora Home Childcare" /></span>
       </a>
       <button
         class="menu-button"
@@ -127,33 +138,24 @@ onUnmounted(() => {
         <span class="sr-only">Toggle menu</span>
       </button>
       <div id="nav-links" class="nav-links" :class="{ open: menuOpen }">
-        <a href="#about" @click="menuOpen = false">About</a>
-        <a href="#programs" @click="menuOpen = false">Programs</a>
-        <a href="#day" @click="menuOpen = false">A Day with Us</a>
-        <a href="#approach" @click="menuOpen = false">Our approach</a>
-        <a href="#family-guide" @click="menuOpen = false">Family guide</a>
+        <a v-for="(label, key) in pages" :key="key" :href="'#' + key"
+          :aria-current="activePage === key ? 'page' : undefined"
+          @click="activePage === key && showPage()">{{ label }}</a>
       </div>
-      <a v-if="contactEmail" class="button button-small nav-cta" :href="`mailto:${contactEmail}`">Ask about a visit</a>
-      <button v-else class="button button-small nav-cta" type="button" @click="openVisitInfo">Plan a visit</button>
     </nav>
   </header>
 
-  <main>
-    <section class="hero">
+  <main :data-page="activePage">
+    <section v-show="activePage === 'home'" class="hero">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <p class="eyebrow"><span></span> A thoughtful home for little learners</p>
-          <h1>Small days.<br /><em>Big discoveries.</em></h1>
-          <p class="hero-lead">A play-based approach to little learners, with room for curiosity, connection, and discovery.</p>
-          <div class="hero-actions">
-            <a v-if="contactEmail" class="button" :href="`mailto:${contactEmail}`">Ask about a visit <span aria-hidden="true">→</span></a>
-            <button v-else class="button" type="button" @click="openVisitInfo">Plan a visit <span aria-hidden="true">→</span></button>
-            <a class="text-link" href="#programs">Explore programs <span aria-hidden="true">↓</span></a>
-          </div>
+          <p class="eyebrow"><span></span> Opening January 25 · Foothill Ranch, CA</p>
+          <h1>Where little<br /><em>minds blossom.</em></h1>
+          <p class="hero-lead">Now enrolling at Bloomora Home Childcare. In our small group, each child gets individual attention and room to learn through play.</p>
           <div class="trust-row" aria-label="Care highlights">
-            <div><strong>Play based</strong><span>Learning through wonder</span></div>
-            <div><strong>Curiosity</strong><span>Room to explore</span></div>
-            <div><strong>Connection</strong><span>Care that feels warm</span></div>
+            <div><strong>Ages</strong><span>6 months to 5 years</span></div>
+            <div><strong>Mon–Fri</strong><span>8 AM to 5 PM</span></div>
+            <div><strong>Licensed</strong><span>CPR &amp; first aid certified</span></div>
           </div>
         </div>
         <div class="hero-visual">
@@ -183,35 +185,39 @@ onUnmounted(() => {
       </div>
     </section>
 
-    <section id="about" class="about section">
+    <section v-show="activePage === 'about'" class="about section">
       <div class="container about-grid">
         <div class="about-image-wrap">
           <img src="https://images.unsplash.com/photo-1596464716127-f2a82984de30?auto=format&fit=crop&w=850&q=85" alt="Illustrative photo of a child enjoying a creative activity" loading="lazy" />
           <div class="experience-badge"><strong>Play</strong><span>learn<br />together</span></div>
         </div>
         <div class="about-copy">
-          <p class="section-kicker">Our little home</p>
-          <h2>Child-led care, rooted in <em>connection.</em></h2>
-          <p>We believe the best learning happens through wonder, relationships, and plenty of time to play. Our approach makes space for children to explore at their own pace.</p>
+          <p class="section-kicker">About Bloomora</p>
+          <h2>A place to feel <em>at home.</em></h2>
+          <p>We learn what comforts each child and what sparks their curiosity. Familiar routines help children feel secure as they make friends and grow more independent.</p>
           <div class="feature-list">
             <div class="feature">
               <span class="feature-icon">✦</span>
-              <div><strong>Care rooted in connection</strong><p>Warm interactions create a foundation for belonging.</p></div>
+              <div><strong>CPR and first aid certified</strong><p>Our Montessori-trained teacher is certified in CPR and first aid.</p></div>
             </div>
             <div class="feature">
               <span class="feature-icon">☀</span>
-              <div><strong>Learning through play</strong><p>Creative experiences make room for confidence and curiosity.</p></div>
+              <div><strong>Learning through play</strong><p>Age-appropriate activities invite children to ask questions and create.</p></div>
+            </div>
+            <div v-for="item in approachItems" :key="item.title" class="feature">
+              <span class="feature-icon" aria-hidden="true">{{ item.icon }}</span>
+              <div><strong>{{ item.title }}</strong><p>{{ item.description }}</p></div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="programs" class="programs section">
+    <section v-show="activePage === 'activities'" class="programs section">
       <div class="container">
         <div class="section-heading centered">
           <p class="section-kicker">Learning through play</p>
-          <h2>Ideas for curious <em>little minds.</em></h2>
+          <h2>Discovery, creativity <em>and joy.</em></h2>
         </div>
         <div class="program-grid">
           <article v-for="program in programs" :key="program.name" class="program-card">
@@ -222,55 +228,19 @@ onUnmounted(() => {
               <p>{{ program.category }}</p>
               <h3>{{ program.name }}</h3>
               <span>{{ program.description }}</span>
-              <a class="program-link" href="#family-guide">Explore family details <b aria-hidden="true">→</b></a>
+              <a class="program-link" href="#contact">Enrollment details <b aria-hidden="true">→</b></a>
             </div>
           </article>
         </div>
       </div>
     </section>
 
-    <section id="day" class="day section">
-      <div class="container day-grid">
-        <div class="day-copy">
-          <p class="section-kicker">A day, in broad strokes</p>
-          <h2>Make room for <em>little moments.</em></h2>
-          <p>Every family has questions about the day. Here are a few topics to explore together when discussing a care arrangement.</p>
-          <div class="timeline">
-            <div><span class="timeline-marker" aria-hidden="true">01</span><span><strong>Arrivals &amp; transitions</strong><small>How does the day begin and how are goodbyes supported?</small></span></div>
-            <div><span class="timeline-marker" aria-hidden="true">02</span><span><strong>Play &amp; exploration</strong><small>What kinds of play and learning experiences are offered?</small></span></div>
-            <div><span class="timeline-marker" aria-hidden="true">03</span><span><strong>Meals &amp; rest</strong><small>How are meals, naps, and individual routines handled?</small></span></div>
-            <div><span class="timeline-marker" aria-hidden="true">04</span><span><strong>Family updates</strong><small>How will you hear about your child's day?</small></span></div>
-          </div>
-        </div>
-        <div class="day-photo">
-          <img src="https://images.unsplash.com/photo-1560785496-3c9d27877182?auto=format&fit=crop&w=900&q=85" alt="Illustrative photo of a child taking part in a hands-on activity" loading="lazy" />
-          <div class="day-note">A helpful conversation<br /><strong>starts with your questions.</strong></div>
-        </div>
-      </div>
-    </section>
-
-    <section id="approach" class="approach section">
-      <div class="container">
-        <div class="section-heading centered">
-          <p class="section-kicker">The Little Sprouts approach</p>
-          <h2>Care for the <em>little things.</em></h2>
-        </div>
-        <div class="approach-grid">
-          <article v-for="item in approachItems" :key="item.title" class="approach-card">
-            <span class="approach-icon" aria-hidden="true">{{ item.icon }}</span>
-            <h3>{{ item.title }}</h3>
-            <p>{{ item.description }}</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section id="family-guide" class="family-guide section">
+    <section v-show="activePage === 'contact'" class="family-guide section">
       <div class="container">
         <div class="section-heading">
-          <p class="section-kicker">Family guide</p>
-          <h2>Details for finding the <em>right fit.</em></h2>
-          <p>Age eligibility, availability, and schedule options are shared here only when confirmed by the daycare.</p>
+          <p class="section-kicker">Contact Bloomora</p>
+          <h2>Plan a <em>visit.</em></h2>
+          <p>Tell us a little about your child, when you’d like to start, and what a good day of care looks like for your family.</p>
         </div>
         <div class="family-details">
           <article class="family-detail">
@@ -281,7 +251,7 @@ onUnmounted(() => {
           </article>
           <article class="family-detail">
             <span class="approach-icon" aria-hidden="true">◷</span>
-            <h3>Schedules &amp; availability</h3>
+            <h3>Hours &amp; availability</h3>
             <p v-if="siteContent.scheduleOptions.length">{{ siteContent.scheduleOptions.join(' · ') }}</p>
             <p v-else>Schedule options have not been provided yet. Ask about available arrangements and hours.</p>
             <p v-if="siteContent.availability">{{ siteContent.availability }}</p>
@@ -289,15 +259,14 @@ onUnmounted(() => {
           <article class="family-detail">
             <span class="approach-icon" aria-hidden="true">♡</span>
             <h3>Before you visit</h3>
-            <p>Bring your questions about routines, communication, and the details that matter to your family.</p>
-            <a v-if="contactEmail" class="text-link" :href="`mailto:${contactEmail}`">Email about a visit <span aria-hidden="true">→</span></a>
-            <button v-else class="text-link family-contact-button" type="button" @click="openVisitInfo">Visit information <span aria-hidden="true">→</span></button>
+            <p>We open January 25 in Foothill Ranch, CA 92610. Call ahead to schedule a visit.</p>
+            <a class="text-link family-contact-button" href="tel:+18182399189">818-239-9189</a>
           </article>
         </div>
       </div>
     </section>
 
-    <section v-if="siteContent.educator?.name && siteContent.educator?.biography" class="educator section">
+    <section v-if="activePage === 'about' && siteContent.educator?.name && siteContent.educator?.biography" class="educator section">
       <div class="container educator-card">
         <img
           v-if="siteContent.educator.image && siteContent.educator.imageAlt"
@@ -313,7 +282,7 @@ onUnmounted(() => {
       </div>
     </section>
 
-    <section v-if="siteContent.gallery.length" class="gallery section">
+    <section v-if="activePage === 'activities' && siteContent.gallery.length" class="gallery section">
       <div class="container">
         <div class="section-heading centered">
           <p class="section-kicker">Little moments</p>
@@ -328,7 +297,7 @@ onUnmounted(() => {
       </div>
     </section>
 
-    <section v-if="siteContent.testimonials.length" class="testimonials section">
+    <section v-if="activePage === 'about' && siteContent.testimonials.length" class="testimonials section">
       <div class="container">
         <div class="section-heading centered">
           <p class="section-kicker">Words from families</p>
@@ -343,48 +312,50 @@ onUnmounted(() => {
       </div>
     </section>
 
-    <section class="cta-section">
-      <div class="container cta-card">
-        <div>
-          <p class="section-kicker">Start with a conversation</p>
-          <h2>Find the details that matter to <em>your family.</em></h2>
-        </div>
-        <a v-if="contactEmail" class="button button-light" :href="`mailto:${contactEmail}`">Email about a visit <span aria-hidden="true">→</span></a>
-        <button v-else class="button button-light" type="button" @click="openVisitInfo">Visit information <span aria-hidden="true">→</span></button>
-      </div>
+
+    <section v-show="activePage === 'home'" class="container section bloom-story">
+      <h2>Our mission at <em>Bloomora Home Childcare</em></h2>
+      <p>We think of every child as a little seed. Some are quick to reach for something new. Others like to watch for a while before joining in. At Bloomora, there’s room for both.</p>
+      <p>Our mission is to give children a safe, loving home where they feel confident asking questions, trying new things, and learning through play. We choose activities that suit each child’s age and build on what catches their attention.</p>
+      <p>We work with families to celebrate the small moments that mark a big change for a child, like inviting a friend to play or trying again when a tower tumbles.</p>
+
+      <h3>Licensed home childcare in Foothill Ranch</h3>
+      <p>We welcome children <strong>from 6 months to 5 years old</strong>. Our small group gives our Montessori-trained teacher time to get to know each child and offer individual attention.</p>
+      <p><strong>Monday through Friday, 8 AM to 5 PM</strong></p>
+
+      <h3>A day of discovery</h3>
+      <p>A morning in the garden might start with a question about a tiny sprout and end with a drawing of how tall it might grow. We balance outdoor play, music, and movement with stories and quiet time.</p>
+
+      <h3>Fresh, homemade meals and snacks</h3>
+      <p>We prepare food at home with fresh ingredients. At the table, children can explore different flavors and build healthy habits at their own pace.</p>
     </section>
   </main>
 
-  <footer class="footer">
+  <footer v-show="activePage === 'home'" class="footer">
     <div class="container footer-grid">
       <div>
-        <a class="brand brand-footer" href="#top">
+        <a class="brand brand-footer" href="#home" @click="activePage === 'home' && showPage()">
           <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 39V24M24 26c-7 0-12-5-12-12 7 0 12 5 12 12Zm0-5c0-6 5-11 12-11 0 7-5 11-12 11Z" /></svg></span>
-          <span>Little <strong>Sprouts</strong></span>
+          <span>Bloomora<strong class="brand-sub">Home Childcare</strong></span>
         </a>
-        <p>Thoughtful care for bright beginnings.</p>
+        <p>Play • Learn • Grow</p>
         <p class="media-credit">Banner video: <a href="https://www.pexels.com/video/mother-and-child-sitting-on-the-floor-9346291/">Anna Pou on Pexels</a> and <a href="https://mixkit.co/free-stock-video/little-girl-playing-with-her-legos-42196/">Mixkit</a></p>
       </div>
-      <div class="footer-explore"><strong>Explore</strong><p><a href="#about">Our approach</a><br /><a href="#programs">Learning through play</a><br /><a href="#day">Questions about the day</a><br /><a href="#family-guide">Family guide</a></p></div>
-      <div class="footer-visit"><strong>Visit information</strong><p v-if="contactEmail"><a :href="`mailto:${contactEmail}`">{{ contactEmail }}</a></p><p v-else>Contact information has not been provided yet.</p><a v-for="social in siteContent.socialLinks" :key="social.url" class="social-link" :href="social.url" target="_blank" rel="noopener noreferrer">{{ social.label }}</a></div>
+      <div class="footer-explore"><strong>Explore</strong><p><template v-for="(label, key) in pages" :key="key"><a :href="'#' + key" @click="activePage === key && showPage()">{{ label }}</a><br /></template></p></div>
+      <div class="footer-visit"><strong>Contact</strong><p v-if="contactEmail"><a :href="`mailto:${contactEmail}`">{{ contactEmail }}</a></p><p v-else>Foothill Ranch, CA 92610 · <a href="tel:+18182399189">818-239-9189</a></p><a v-for="social in siteContent.socialLinks" :key="social.url" class="social-link" :href="social.url" target="_blank" rel="noopener noreferrer">{{ social.label }}</a></div>
     </div>
-    <div class="container footer-bottom"><span>© 2026 Little Sprouts</span><span>Made with care ♥</span></div>
+    <div class="container footer-bottom"><span>© 2026 Bloomora Home Childcare</span><span>Made with care ♥</span></div>
   </footer>
 
-  <dialog
-    id="visit-dialog"
-    ref="tourDialog"
-    class="tour-dialog"
-    aria-labelledby="visit-dialog-title"
-    aria-describedby="visit-dialog-description"
-    @click="closeVisitInfoOnBackdrop"
-  >
-    <button class="dialog-close" type="button" aria-label="Close" @click="closeVisitInfo">×</button>
-    <div class="dialog-content">
-      <p class="section-kicker">Visit information</p>
-      <h2 id="visit-dialog-title">Start with a conversation</h2>
-      <p id="visit-dialog-description">This website does not collect or send family information. Contact details are not published yet.</p>
-      <a v-if="contactEmail" class="button dialog-contact" :href="`mailto:${contactEmail}`">Email about a visit <span aria-hidden="true">→</span></a>
+  <section class="cta-section compact-enrollment">
+    <div class="container cta-card">
+      <div>
+        <p class="section-kicker">Now enrolling · Limited spots</p>
+        <h2>Call <em><a href="tel:+18182399189">818-239-9189</a></em> to enroll.</h2>
+      </div>
+      <a v-if="contactEmail" class="button button-light" :href="`mailto:${contactEmail}`">Email about a visit <span aria-hidden="true">→</span></a>
     </div>
-  </dialog>
+  </section>
+
+
 </template>
