@@ -157,6 +157,10 @@ onUnmounted(() => {
             <div><strong>Mon–Fri</strong><span>8 AM to 5 PM</span></div>
             <div><strong>Licensed</strong><span>CPR &amp; first aid certified</span></div>
           </div>
+          <div class="home-moments">
+            <img src="/media/play-and-storytime.png" alt="Illustration of a toddler stacking wooden blocks" />
+            <img src="/media/play-and-storytime.png" alt="Illustration of a caregiver and child reading an animal book together" />
+          </div>
         </div>
         <div class="hero-visual">
           <div class="blob"></div>
