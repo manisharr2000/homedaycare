@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "little-sprouts-daycare",
+  "compatibility_date": "2026-12-08",
+  "build": {
+    "command": "npm run build"
+  },
+  "previews": {},
+  "assets": {
+    "directory": "./dist"
+  }
+}
